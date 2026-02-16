@@ -1,35 +1,77 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import { getModels, predict } from "./services/api";
+import ModelSelector from "./components/ModelSelector";
+import PredictionForm from "./components/PredictionForm";
+import Results from "./components/Results";
+import MetricsDisplay from "./components/MetricsDisplay";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [models, setModels] = useState({});
+  const [selectedModel, setSelectedModel] = useState("");
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    getModels().then((data) => {
+      setModels(data);
+      setSelectedModel(Object.keys(data)[0]);
+    });
+  }, []);
+
+  async function handlePredict(features) {
+    setLoading(true);
+    try {
+      const response = await predict({
+        model_name: selectedModel,
+        features,
+      });
+      setResult(response);
+    } catch (err) {
+      alert("Prediction failed");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
+    <div className="container">
+
+      {/* Header */}
+      <div className="header">
+        <h1>Income Classification ML System</h1>
         <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
+          Compare machine learning models to predict whether annual income
+          exceeds $50K.
         </p>
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+
+      {/* Model Selector */}
+      <div className="top-section">
+        <div className="model-selector-wrapper">
+          <ModelSelector
+            models={models}
+            selected={selectedModel}
+            onChange={setSelectedModel}
+          />
+        </div>
+      </div>
+
+      {/* Main Content Grid */}
+      <div className="main-grid">
+        <div className="slide-up delay-1">
+        <PredictionForm
+          onSubmit={handlePredict}
+          loading={loading}
+        /></div>
+
+        <div className="slide-up delay-2"> <Results result={result} /> </div>
+      </div>
+
+      {/* Metrics Section */}
+      <div className="slide-up delay-3"> <MetricsDisplay models={models} /> </div>
+
+    </div>
+  );
 }
 
-export default App
+export default App;
