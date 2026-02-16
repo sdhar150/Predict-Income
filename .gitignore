@@ -79,4 +79,6 @@ Thumbs.db
 # ML models 
 # ===============================
 
-saved_models/*.joblib saved_models/*.keras
+saved_models/*.joblib 
+saved_models/*.keras
+

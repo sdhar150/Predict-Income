@@ -25,9 +25,9 @@ This project demonstrates end-to-end ML system design including:
 
 All models are evaluated using:
 
--   Accuracy\
--   ROC-AUC (Receiver Operating Characteristic -- Area Under the Curve)\
--   Confusion Matrix\
+-   Accuracy
+-   ROC-AUC (Receiver Operating Characteristic -- Area Under the Curve)
+-   Confusion Matrix
 -   Classification Report
 
 ------------------------------------------------------------------------
